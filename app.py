@@ -127,14 +127,17 @@ def main():
         if results:
             print(f"\n---\nRESULTS:\n---\n{search_query}")
             for result in results['results']:
-                if is_seen(result['url'], seen):
-                    print("Already seen:", is_seen(result['url'], seen))
-                else:
-                    alert_links.append({"link" : result['url'], "time" : datetime.now(timezone.utc).isoformat()})
-                    mark_seen(result, seen)
-                    save_seen(seen)
-                result["markdown"] = fetch_page(result['url'])
-                print(f"\nMARKDOWN:\n---\n{result["markdown"]}")
+                url = result['url']
+                if is_seen(url, seen):
+                    print("Already seen:", url)
+                    continue
+
+                alert_links.append({"link": url, "time": datetime.now(timezone.utc).isoformat()})
+                mark_seen(url, seen)
+                save_seen(seen)
+
+                result["markdown"] = fetch_page(url)
+                print(f"\nMARKDOWN:\n---\n{result['markdown']}")
         print(results)
         time.sleep(10)
 
