@@ -2,12 +2,15 @@ import os
 import json
 import time
 import logging
+import requests
+import html2text
 from ddgs import DDGS
 from pathlib import Path
 from dotenv import load_dotenv
 from tavily import TavilyClient
 from datetime import datetime, timezone
 from ddgs.exceptions import DDGSException
+from markdownify import markdownify as md
 from urllib.parse import urlsplit, urlunsplit
 from typing import Annotated, List, Dict, Any, TypedDict
 
@@ -61,7 +64,6 @@ def markdown_convertor(html: str) -> str:
 
 def web_search(query: str, max_results: int = 20) -> list[dict]:
     """Raw DuckDuckGo results. Returns list of dicts; no markdown here."""
-    # To install: pip install tavily-python
     try:
         response = client.search(
         query=query,
@@ -74,24 +76,16 @@ def web_search(query: str, max_results: int = 20) -> list[dict]:
     except Exception as e:
         print(f"ERROR: {e} ")
 
-
-    # try:     
-    #     with DDGS() as ddgs:
-    #         # results = ddgs.text(query, timelimit="w", backend="duckduckgo", max_results=max_results)
-    #         results = ddgs.text(query, backend="auto", timeout = 15, max_results=max_results)
-    #
-    #     print(results)
-    # except DDGSException as e:
-    #     print(f"ERROR: {e}")
-    #     return False
-    
 def fetch_page(url: str) -> str:
-    """Fetch a page as markdown using Tavily Extract (renders JavaScript)."""
-    response = client.extract(urls=[url])
-    results = response.get("results", [])
-    if not results:
-        return ""
-    return results[0].get("raw_content", "") or results[0].get("content", "")
+
+    headers = {
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                "Referer": "https://www.google.com/",
+                }
+
+    html = requests.get(url, headers=headers, timeout=15).text
+    markdown = md(html)
+    return markdown
 
 def load_seen() -> dict[str, str]:
     """Return {} if file missing or empty/corrupt."""
@@ -114,7 +108,6 @@ def is_seen(url: str, seen: dict[str, str]) -> bool:
 def mark_seen(url: str, seen: dict[str, str]) -> None:
     seen['href'] = datetime.now(timezone.utc).isoformat()
 
-# --- example usage ---
 
 def main():
     alert_links = []
@@ -135,19 +128,15 @@ def main():
                     save_seen(seen)
                 result["markdown"] = fetch_page(result['url'])
                 print(f"\nMARKDOWN:\n---\n{result["markdown"]}")
+        else:
+            print(f"No Results for search query: {search_query}")
         print(results)
         time.sleep(10)
 
-    # links = []
-    # seen_links = {} # this might need to be a file
-    # fetch_page() # pull link html
-    # markdown_convertor() # converting html to markdown
-    # ask_judge() # ask questions about the job and store it in data structure
-    # search_duckduckgo()
-    # to_markdown()
 
 if __name__ == "__main__":
     main()
+
 #  - Build daily query from ats query string and skills query string
 #  - Load seen links from file
 #  - Search DuckDuckGo with daily query
