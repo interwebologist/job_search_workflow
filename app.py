@@ -15,10 +15,12 @@ from markdownify import markdownify as md
 from urllib.parse import urlsplit, urlunsplit
 from typing import Annotated, List, Dict, Any, TypedDict
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"))
 tavily_api_key = os.getenv("TAVILY_API_KEY")
-if not tavily_api_key:
-    raise RuntimeError("TAVILY_API_KEY not set in environment")
+work_email = os.getenv("WORK_EMAIL")
+
+if not tavily_api_key or not work_email:
+    raise RuntimeError("missing dotenv env vars")
 client = TavilyClient(tavily_api_key)
 
 os.environ["OPENAI_API_BASE"] = "http://192.168.1.42:8000/v1"
@@ -42,8 +44,8 @@ if os.environ.get("DEBUG_JOB_AI") == True:
 
 ats_links = [
 #             "job-boards.greenhouse.io",
-#             "jobs.lever.co",
-             "jobs.ashbyhq.com"
+             "jobs.lever.co",
+             "jobs.ashbyhq.com",
 #             "myworkdayjobs.com",
             ]
 
@@ -54,6 +56,7 @@ job_skill_keywords: list[str] = [
        "kubernetes",
        "terraform",
        "aws",
+       "denver",
 
    ]
 
@@ -72,7 +75,7 @@ def web_search(query: str, max_results: int = 20) -> list[dict]:
         include_favicon=True,
         include_usage=True
         )
-        print(response)
+        # print(response)
         return(response)
     except Exception as e:
         print(f"ERROR: {e} ")
@@ -107,7 +110,7 @@ def is_seen(url: str, seen: dict[str, str]) -> bool:
 
 
 def mark_seen(url: str, seen: dict[str, str]) -> None:
-    seen['href'] = datetime.now(timezone.utc).isoformat()
+    seen[url] = datetime.now(timezone.utc).isoformat()
 
 import os, smtplib, ssl
 
@@ -129,41 +132,29 @@ def main():
     configure_logging()
     for link in ats_links:
         search_query = f"site:{link} {skills_query_string}"
-        print(f"SEARCH QUERY: {search_query}")
+        # print(f"SEARCH QUERY: {search_query}")
         results = web_search(search_query)
         if results:
-            print(f"\n---\nRESULTS:\n---\n{search_query}")
+            # print(f"\n---\nRESULTS:\n---\n{search_query}")
             for result in results['results']:
                 url = result['url']
                 if is_seen(url, seen):
-                    print("Already seen:", url)
+                    # print("Already seen:", url)
                     continue
 
                 alert_links.append({"link": url, "time": datetime.now(timezone.utc).isoformat()})
                 mark_seen(url, seen)
                 save_seen(seen)
+                print(alert_links[-1]["link"])
 
                 result["markdown"] = fetch_page(url)
-                print(f"\nMARKDOWN:\n---\n{result['markdown']}")
-
+                # print(f"\nMARKDOWN:\n---\n{result['markdown']}")
         else:
             print(f"No Results for search query: {search_query}")
-
-        print(results)
+        # print(results)
         time.sleep(10)
 
 
 if __name__ == "__main__":
     main()
 
-#  - Build daily query from ats query string and skills query string
-#  - Load seen links from file
-#  - Search DuckDuckGo with daily query
-#  - Skip links already in seen file
-#  - Add new links to alert user of new jobs dict
-#  - Fetch page HTML
-#  - Convert HTML to markdown
-#  - Send markdown to ask judge with question
-#  - If True, add to alert user of new jobs true dict
-#  - Call alert user of new jobs true
-#  - Save seen links to file
