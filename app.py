@@ -8,6 +8,7 @@ from ddgs import DDGS
 from pathlib import Path
 from dotenv import load_dotenv
 from tavily import TavilyClient
+from email.message import EmailMessage
 from datetime import datetime, timezone
 from ddgs.exceptions import DDGSException
 from markdownify import markdownify as md
@@ -109,11 +110,10 @@ def mark_seen(url: str, seen: dict[str, str]) -> None:
     seen['href'] = datetime.now(timezone.utc).isoformat()
 
 import os, smtplib, ssl
-   from email.message import EmailMessage
 
 def send_email(alert_list: str, query: str, work_email: str):
    msg = EmailMessage()
-   msg["From"] = os.environ["Job Script"]
+   msg["From"] = "Daily Job Search Script"
    msg["To"] = f"{work_email}"
    msg["Subject"] = "New jobs today {datetime.now(timzeone.utc).isoformat()}"
    msg.set_content(f"Here are today's net-new job links for {query}\n")
@@ -134,14 +134,17 @@ def main():
         if results:
             print(f"\n---\nRESULTS:\n---\n{search_query}")
             for result in results['results']:
-                if is_seen(result['url'], seen):
-                    print("Already seen:", is_seen(result['url'], seen))
-                else:
-                    alert_links.append({"link" : result['url'], "time" : datetime.now(timezone.utc).isoformat()})
-                    mark_seen(result, seen)
-                    save_seen(seen)
-                result["markdown"] = fetch_page(result['url'])
-                print(f"\nMARKDOWN:\n---\n{result["markdown"]}")
+                url = result['url']
+                if is_seen(url, seen):
+                    print("Already seen:", url)
+                    continue
+
+                alert_links.append({"link": url, "time": datetime.now(timezone.utc).isoformat()})
+                mark_seen(url, seen)
+                save_seen(seen)
+
+                result["markdown"] = fetch_page(url)
+                print(f"\nMARKDOWN:\n---\n{result['markdown']}")
         else:
             print(f"No Results for search query: {search_query}")
         print(results)
