@@ -108,6 +108,20 @@ def is_seen(url: str, seen: dict[str, str]) -> bool:
 def mark_seen(url: str, seen: dict[str, str]) -> None:
     seen['href'] = datetime.now(timezone.utc).isoformat()
 
+import os, smtplib, ssl
+   from email.message import EmailMessage
+
+def send_email(alert_list: str, query: str, work_email: str):
+   msg = EmailMessage()
+   msg["From"] = os.environ["Job Script"]
+   msg["To"] = f"{work_email}"
+   msg["Subject"] = "New jobs today {datetime.now(timzeone.utc).isoformat()}"
+   msg.set_content(f"Here are today's net-new job links for {query}\n")
+
+   with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context()) as server:
+       server.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"])
+       server.send_message(msg)
+
 
 def main():
     alert_links = []
