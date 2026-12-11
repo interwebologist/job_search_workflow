@@ -158,14 +158,3 @@ def main():
 if __name__ == "__main__":
     main()
 
-#  - Build daily query from ats query string and skills query string
-#  - Load seen links from file
-#  - Search DuckDuckGo with daily query
-#  - Skip links already in seen file
-#  - Add new links to alert user of new jobs dict
-#  - Fetch page HTML
-#  - Convert HTML to markdown
-#  - Send markdown to ask judge with question
-#  - If True, add to alert user of new jobs true dict
-#  - Call alert user of new jobs true
-#  - Save seen links to file
