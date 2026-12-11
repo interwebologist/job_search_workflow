@@ -6,4 +6,5 @@ dist/
 wheels/
 *.egg-info
 .venv
-
+.env
+seen_links.json

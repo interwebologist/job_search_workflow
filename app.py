@@ -44,8 +44,8 @@ if os.environ.get("DEBUG_JOB_AI") == True:
 
 ats_links = [
 #             "job-boards.greenhouse.io",
-#             "jobs.lever.co",
-             "jobs.ashbyhq.com"
+             "jobs.lever.co",
+             "jobs.ashbyhq.com",
 #             "myworkdayjobs.com",
             ]
 
@@ -56,6 +56,7 @@ job_skill_keywords: list[str] = [
        "kubernetes",
        "terraform",
        "aws",
+       "denver",
 
    ]
 
@@ -109,7 +110,7 @@ def is_seen(url: str, seen: dict[str, str]) -> bool:
 
 
 def mark_seen(url: str, seen: dict[str, str]) -> None:
-    seen['href'] = datetime.now(timezone.utc).isoformat()
+    seen[url] = datetime.now(timezone.utc).isoformat()
 
 import os, smtplib, ssl
 
