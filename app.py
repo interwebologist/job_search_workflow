@@ -145,8 +145,10 @@ def main():
 
                 result["markdown"] = fetch_page(url)
                 print(f"\nMARKDOWN:\n---\n{result['markdown']}")
+
         else:
             print(f"No Results for search query: {search_query}")
+
         print(results)
         time.sleep(10)
 
