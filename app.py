@@ -15,11 +15,11 @@ from markdownify import markdownify as md
 from urllib.parse import urlsplit, urlunsplit
 from typing import Annotated, List, Dict, Any, TypedDict
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"))
 tavily_api_key = os.getenv("TAVILY_API_KEY")
 work_email = os.getenv("WORK_EMAIL")
 
-if not tavily_api_key or work_email:
+if not tavily_api_key or not work_email:
     raise RuntimeError("missing dotenv env vars")
 client = TavilyClient(tavily_api_key)
 
@@ -74,7 +74,7 @@ def web_search(query: str, max_results: int = 20) -> list[dict]:
         include_favicon=True,
         include_usage=True
         )
-        print(response)
+        # print(response)
         return(response)
     except Exception as e:
         print(f"ERROR: {e} ")
@@ -131,25 +131,26 @@ def main():
     configure_logging()
     for link in ats_links:
         search_query = f"site:{link} {skills_query_string}"
-        print(f"SEARCH QUERY: {search_query}")
+        # print(f"SEARCH QUERY: {search_query}")
         results = web_search(search_query)
         if results:
-            print(f"\n---\nRESULTS:\n---\n{search_query}")
+            # print(f"\n---\nRESULTS:\n---\n{search_query}")
             for result in results['results']:
                 url = result['url']
                 if is_seen(url, seen):
-                    print("Already seen:", url)
+                    # print("Already seen:", url)
                     continue
 
                 alert_links.append({"link": url, "time": datetime.now(timezone.utc).isoformat()})
                 mark_seen(url, seen)
                 save_seen(seen)
+                print(alert_links[-1]["link"])
 
                 result["markdown"] = fetch_page(url)
-                print(f"\nMARKDOWN:\n---\n{result['markdown']}")
+                # print(f"\nMARKDOWN:\n---\n{result['markdown']}")
         else:
             print(f"No Results for search query: {search_query}")
-        print(results)
+        # print(results)
         time.sleep(10)
 
 
