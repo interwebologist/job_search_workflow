@@ -17,8 +17,10 @@ from typing import Annotated, List, Dict, Any, TypedDict
 
 load_dotenv()
 tavily_api_key = os.getenv("TAVILY_API_KEY")
-if not tavily_api_key:
-    raise RuntimeError("TAVILY_API_KEY not set in environment")
+work_email = os.getenv("WORK_EMAIL")
+
+if not tavily_api_key or work_email:
+    raise RuntimeError("missing dotenv env vars")
 client = TavilyClient(tavily_api_key)
 
 os.environ["OPENAI_API_BASE"] = "http://192.168.1.42:8000/v1"
