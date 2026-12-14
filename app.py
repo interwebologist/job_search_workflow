@@ -1,3 +1,4 @@
+## todo: check the jobs storing process is working right and feed to the email def after setting up the gmail
 import os
 import json
 import time
